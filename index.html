@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Library Book Issue & Fine Management System</title>
+<style>
+:root{--navy:#18324b;--teal:#087f8c;--bg:#f3f6fa;--ink:#243447;--muted:#66788a;--line:#dce4ec;--red:#c0392b;--green:#16845b}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--navy);color:white;padding:22px 5%;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
+header h1{font-size:23px;margin:0 0 5px}header p{margin:0;color:#d6e3ee;font-size:13px}
+nav{display:flex;gap:8px;flex-wrap:wrap;padding:14px 5%;background:white;border-bottom:1px solid var(--line)}
+button,.navbtn{border:0;border-radius:7px;padding:10px 14px;background:var(--teal);color:white;font-weight:bold;cursor:pointer}
+nav button{background:#e8f1f4;color:var(--navy)}nav button.active{background:var(--teal);color:white}
+main{max-width:1150px;margin:25px auto;padding:0 18px}.page{display:none}.page.active{display:block}
+h2{margin:0 0 18px;color:var(--navy);font-size:22px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:22px}
+.card,.panel{background:white;border:1px solid var(--line);border-radius:11px;padding:18px;box-shadow:0 2px 7px #1c355008}
+.card small{color:var(--muted)}.number{font-size:28px;font-weight:bold;margin-top:8px;color:var(--teal)}
+.panel{margin-bottom:18px}.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:13px}
+label{display:block;font-weight:bold;font-size:13px;margin-bottom:6px}input,select{width:100%;padding:11px;border:1px solid #cbd5df;border-radius:7px;font-size:14px;background:white}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.secondary{background:#e8eef3;color:var(--navy)}.danger{background:var(--red)}.success{background:var(--green)}
+table{width:100%;border-collapse:collapse;min-width:650px}th,td{text-align:left;padding:11px;border-bottom:1px solid var(--line);font-size:13px}th{background:#f0f5f8;color:var(--navy)}
+.tablewrap{overflow-x:auto}.search{max-width:360px;margin-bottom:12px}.fine{color:var(--red);font-weight:bold}.empty{color:var(--muted);padding:15px 0}
+.note{font-size:12px;color:var(--muted);line-height:1.5}.pill{padding:4px 8px;border-radius:20px;background:#e5f4ed;color:var(--green);font-size:11px;font-weight:bold}
+footer{text-align:center;color:var(--muted);padding:25px;font-size:12px}
+@media(max-width:600px){header h1{font-size:19px}main{margin-top:18px}}
+</style>
+</head>
+<body>
+<header><div><h1>📚 Library Book Issue & Fine Management</h1><p>Manage books, members, issue records and overdue fines</p></div><div id="today"></div></header>
+<nav>
+<button class="active" data-page="dashboard">Dashboard</button><button data-page="books">Books</button><button data-page="members">Members</button><button data-page="issue">Issue Book</button><button data-page="records">Issue Records</button>
+</nav>
+<main>
+<section id="dashboard" class="page active">
+<h2>Library Dashboard</h2>
+<div class="cards">
+<div class="card"><small>Total books</small><div class="number" id="bookCount">0</div></div>
+<div class="card"><small>Registered members</small><div class="number" id="memberCount">0</div></div>
+<div class="card"><small>Currently issued</small><div class="number" id="issuedCount">0</div></div>
+<div class="card"><small>Overdue fine (unpaid)</small><div class="number" id="fineCount">₹0</div></div>
+</div>
+<div class="panel"><h2>Recent issue records</h2><div id="recent"></div></div>
+</section>
+<section id="books" class="page">
+<h2>Book Management</h2>
+<div class="panel"><h3>Add a book</h3><div class="formgrid">
+<div><label>Book title</label><input id="bookTitle" placeholder="Enter book title"></div>
+<div><label>Author</label><input id="bookAuthor" placeholder="Enter author name"></div>
+<div><label>ISBN / Book ID</label><input id="bookIsbn" placeholder="e.g. BK101"></div>
+<div><label>Total copies</label><input id="bookCopies" type="number" min="1" value="1"></div>
+</div><div class="actions"><button onclick="addBook()">Add Book</button></div></div>
+<div class="panel"><input class="search" id="bookSearch" placeholder="Search books..." oninput="renderBooks()"><div class="tablewrap" id="bookTable"></div></div>
+</section>
+<section id="members" class="page">
+<h2>Member Management</h2>
+<div class="panel"><h3>Register a member</h3><div class="formgrid">
+<div><label>Student / Member name</label><input id="memberName" placeholder="Full name"></div>
+<div><label>Member ID</label><input id="memberId" placeholder="e.g. STU101"></div>
+<div><label>Email</label><input id="memberEmail" type="email" placeholder="name@example.com"></div>
+</div><div class="actions"><button onclick="addMember()">Register Member</button></div></div>
+<div class="panel"><div class="tablewrap" id="memberTable"></div></div>
+</section>
+<section id="issue" class="page">
+<h2>Issue a Book</h2>
+<div class="panel"><div class="formgrid">
+<div><label>Select book</label><select id="issueBook"></select></div>
+<div><label>Select member</label><select id="issueMember"></select></div>
+<div><label>Issue date</label><input id="issueDate" type="date"></div>
+<div><label>Due date</label><input id="dueDate" type="date"></div>
+</div><div class="actions"><button onclick="issueBook()">Confirm Issue</button></div>
+<p class="note">Fine policy: ₹5 per day after the due date. Fine is calculated when a book is returned. This demo stores information in this browser only.</p></div>
+</section>
+<section id="records" class="page">
+<h2>Issue & Return Records</h2>
+<div class="panel"><input class="search" id="recordSearch" placeholder="Search by book or member..." oninput="renderRecords()"><div class="tablewrap" id="recordTable"></div></div>
+</section>
+</main>
+<footer>Educational demonstration project · Data is saved in this browser using localStorage.</footer>
+<script>
+const get=(k,d=[])=>JSON.parse(localStorage.getItem('lib_'+k)||JSON.stringify(d));
+const put=(k,v)=>localStorage.setItem('lib_'+k,JSON.stringify(v));
+let books=get('books'), members=get('members'), records=get('records');
+const today=new Date().toISOString().slice(0,10);
+document.getElementById('today').textContent=new Date().toLocaleDateString();
+document.getElementById('issueDate').value=today;
+document.getElementById('dueDate').value=new Date(Date.now()+14*86400000).toISOString().slice(0,10);
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.getElementById(b.dataset.page).classList.add('active');refresh()});
+function save(){put('books',books);put('members',members);put('records',records);refresh()}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function addBook(){let title=bookTitle.value.trim(),author=bookAuthor.value.trim(),isbn=bookIsbn.value.trim(),copies=Number(bookCopies.value);if(!title||!author||!isbn||copies<1)return alert('Please enter all book details correctly.');if(books.some(b=>b.isbn.toLowerCase()===isbn.toLowerCase()))return alert('This Book ID already exists.');books.push({id:Date.now(),title,author,isbn,copies});bookTitle.value=bookAuthor.value=bookIsbn.value='';bookCopies.value=1;save();alert('Book added successfully.')}
+function addMember(){let name=memberName.value.trim(),id=memberId.value.trim(),email=memberEmail.value.trim();if(!name||!id||!email)return alert('Please fill all member details.');if(members.some(m=>m.id.toLowerCase()===id.toLowerCase()))return alert('Member ID already exists.');members.push({id,name,email});memberName.value=memberId.value=memberEmail.value='';save();alert('Member registered successfully.')}
+function available(b){return b.copies-records.filter(r=>r.bookId===b.id&&!r.returned).length}
+function issueBook(){let bid=Number(issueBookSelect.value),mid=issueMemberSelect.value,from=issueDate.value,due=dueDate.value;if(!bid||!mid||!from||!due)return alert('Please select a book, member and dates.');if(due<from)return alert('Due date must be after issue date.');let b=books.find(x=>x.id===bid);if(!b||available(b)<1)return alert('No copies are currently available.');let m=members.find(x=>x.id===mid);records.unshift({id:'ISS'+Date.now(),bookId:b.id,book:b.title,memberId:m.id,member:m.name,issueDate:from,dueDate:due,returned:false,fine:0,paid:false});save();alert('Book issued successfully.')}
+const issueBookSelect=document.getElementById('issueBook'),issueMemberSelect=document.getElementById('issueMember');
+function returnBook(id){let r=records.find(x=>x.id===id);if(!r||r.returned)return;let returned=new Date();returned.setHours(0,0,0,0);let due=new Date(r.dueDate+'T00:00:00');let days=Math.max(0,Math.ceil((returned-due)/86400000));r.returned=true;r.returnDate=today;r.fine=days*5;save();alert('Book returned. Fine: ₹'+r.fine)}
+function markPaid(id){let r=records.find(x=>x.id===id);if(r){r.paid=true;save()}}
+function renderBooks(){let q=(bookSearch.value||'').toLowerCase();let list=books.filter(b=>(b.title+' '+b.author+' '+b.isbn).toLowerCase().includes(q));bookTable.innerHTML=list.length?'<table><tr><th>Title</th><th>Author</th><th>Book ID</th><th>Total</th><th>Available</th><th>Action</th></tr>'+list.map(b=>`<tr><td>${esc(b.title)}</td><td>${esc(b.author)}</td><td>${esc(b.isbn)}</td><td>${b.copies}</td><td>${available(b)}</td><td><button class="danger" onclick="deleteBook(${b.id})">Delete</button></td></tr>`).join('')+'</table>':'<p class="empty">No books found. Add your first book above.</p>'}
+function deleteBook(id){if(records.some(r=>r.bookId===id&&!r.returned))return alert('Cannot delete a book that is currently issued.');if(confirm('Delete this book?')){books=books.filter(b=>b.id!==id);save()}}
+function renderMembers(){memberTable.innerHTML=members.length?'<table><tr><th>Name</th><th>Member ID</th><th>Email</th></tr>'+members.map(m=>`<tr><td>${esc(m.name)}</td><td>${esc(m.id)}</td><td>${esc(m.email)}</td></tr>`).join('')+'</table>':'<p class="empty">No members registered yet.</p>'}
+function renderRecords(){let q=(recordSearch.value||'').toLowerCase();let list=records.filter(r=>(r.book+' '+r.member+' '+r.memberId).toLowerCase().includes(q));recordTable.innerHTML=list.length?'<table><tr><th>Book</th><th>Member</th><th>Issue date</th><th>Due date</th><th>Status</th><th>Fine</th><th>Action</th></tr>'+list.map(r=>`<tr><td>${esc(r.book)}</td><td>${esc(r.member)} (${esc(r.memberId)})</td><td>${r.issueDate}</td><td>${r.dueDate}</td><td>${r.returned?'<span class="pill">Returned</span>':'Issued'}</td><td class="${r.fine&&!r.paid?'fine':''}">₹${r.fine}${r.paid?' (Paid)':r.fine?' (Unpaid)':''}</td><td>${!r.returned?`<button class="success" onclick="returnBook('${r.id}')">Return</button>`:r.fine&&!r.paid?`<button class="secondary" onclick="markPaid('${r.id}')">Mark Paid</button>`:'—'}</td></tr>`).join('')+'</table>':'<p class="empty">No issue records found.</p>'}
+function refresh(){bookCount.textContent=books.reduce((s,b)=>s+b.copies,0);memberCount.textContent=members.length;issuedCount.textContent=records.filter(r=>!r.returned).length;fineCount.textContent='₹'+records.filter(r=>r.returned&&!r.paid).reduce((s,r)=>s+r.fine,0);issueBookSelect.innerHTML='<option value="">Choose a book</option>'+books.filter(b=>available(b)>0).map(b=>`<option value="${b.id}">${esc(b.title)} (${available(b)} available)</option>`).join('');issueMemberSelect.innerHTML='<option value="">Choose a member</option>'+members.map(m=>`<option value="${esc(m.id)}">${esc(m.name)} — ${esc(m.id)}</option>`).join('');renderBooks();renderMembers();renderRecords();let recent=records.slice(0,5);document.getElementById('recent').innerHTML=recent.length?'<div class="tablewrap"><table><tr><th>Book</th><th>Member</th><th>Status</th></tr>'+recent.map(r=>`<tr><td>${esc(r.book)}</td><td>${esc(r.member)}</td><td>${r.returned?'Returned':'Issued'}</td></tr>`).join('')+'</table></div>':'<p class="empty">No activity yet. Add books and members, then issue a book.</p>'}
+refresh();
+</script>
+</body></html>
